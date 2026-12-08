@@ -16,10 +16,10 @@ startup
         }
         if (ptr != IntPtr.Zero)
         {
-            return IntPtr instancePtr = (IntPtr) BitConverter.ToInt64(game.ReadBytes(ptr, 8), 0);
+            return (IntPtr) BitConverter.ToInt64(g.ReadBytes(ptr, 8), 0);
         }
     };
-    return ptr      //returns null pointer if it didn't find anything
+    return ptr;      //returns null pointer if it didn't find anything
     });
 }
 
@@ -32,6 +32,11 @@ init
     vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x88)) { Name = "CanDrillAttack" });
     vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x89)) { Name = "CanSawbladeAttack" });
     vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x85)) { Name = "PlayerTransformed" });
+}
+
+start
+{
+    return vars.watchers["SceneChangeInProgress"].Current;
 }
 
 split
