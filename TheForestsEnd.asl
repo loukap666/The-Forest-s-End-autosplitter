@@ -34,14 +34,17 @@ init
     vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x85)) { Name = "PlayerTransformed" });
 }
 
-start
-{
-    return vars.watchers["SceneChangeInProgress"].Current;
-}
+// start
+// {
+//     return vars.watchers["SceneChangeInProgress"].Current;
+// }
 
 split
 {
-    return vars.watchers["CanWallJump"].Changed || vars.watchers["CanDrillAttack"].Changed || vars.watchers["CanSawbladeAttack"].Changed || vars.watchers["PlayerTransformed"].Changed;
+    return (vars.watchers["CanWallJump"].Current && !vars.watchers["CanWallJump"].Old) ||
+        (vars.watchers["CanDrillAttack"].Current && !vars.watchers["CanDrillAttack"].Old) ||
+        (vars.watchers["CanSawbladeAttack"].Current && !vars.watchers["CanSawbladeAttack"].Old) ||
+        (vars.watchers["PlayerTransformed"].Current && !vars.watchers["PlayerTransformed"].Old);
 }
 
 
