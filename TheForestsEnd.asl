@@ -1,0 +1,51 @@
+state("The Forest's End") {}
+
+startup
+{
+    // Scans for GameManager class
+    vars.scanTarget = new SigScanTarget(133, "55 48 8B EC 48 83 EC ?? 48 89 75 ?? 48 8B F1 48 B8 ?? ?? ?? ?? ?? ?? ?? ?? 48 8B 08 33 D2 49 BB ?? ?? ?? ?? ?? ?? ?? ?? 41 FF D3 85 C0 74 ?? 48 8B CE 48 8D 6D ?? 49 BB ?? ?? ?? ?? ?? ?? ?? ?? 41 FF D3 48 8B C8 49 BB ?? ?? ?? ?? ?? ?? ?? ?? 41 FF D3 E9 ?? ?? ?? ?? 48 8B CE ?? ?? ?? 49 BB ?? ?? ?? ?? ?? ?? ?? ?? 41 FF D3 48 8B C8 33 D2 83 38 ?? ?? ?? ?? 49 BB ?? ?? ?? ?? ?? ?? ?? ?? 41 FF D3 48 B8 ?? ?? ?? ?? ?? ?? ?? ?? 48 89 30 48 89 45 ?? 48 B9 ?? ?? ?? ?? ?? ?? ?? ?? 49 BB ?? ?? ?? ?? ?? ?? ?? ?? 41 FF D3 48 8B 45 ?? 48 8B CE 48 8D 6D ?? 49 BB ?? ?? ?? ?? ?? ?? ?? ?? 41 FF D3 48 8B C8 49 BB ?? ?? ?? ?? ?? ?? ?? ?? 41 FF D3 48 8B 75 ?? 48 8D 65 ?? 5D C3 00 00 00 01 04 ?? 05 ?? ?? ?? ?? 00 00 00 00 00 00 00 00 48 83 EC");
+    
+    vars.scan = new Func<SigScanTarget, Process, IntPtr>((target, g) => {
+        IntPtr ptr = IntPtr.Zero;
+    foreach (var page in g.MemoryPages())
+    {
+        var scanner = new SignatureScanner(g, page.BaseAddress, (int)page.RegionSize);
+        if (ptr == IntPtr.Zero)
+        {
+            ptr = scanner.Scan(target);
+        }
+        if (ptr != IntPtr.Zero)
+        {
+            return IntPtr instancePtr = (IntPtr) BitConverter.ToInt64(game.ReadBytes(ptr, 8), 0);
+        }
+    };
+    return ptr      //returns null pointer if it didn't find anything
+    });
+}
+
+init
+{
+    vars.watchers = new MemoryWatcherList();
+    IntPtr instancePtr = vars.scan(vars.scanTarget, game);
+    vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x80)) { Name = "SceneChangeInProgress" });
+    vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x86)) { Name = "CanWallJump" });
+    vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x88)) { Name = "CanDrillAttack" });
+    vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x89)) { Name = "CanSawbladeAttack" });
+    vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x85)) { Name = "PlayerTransformed" });
+}
+
+split
+{
+    return vars.watchers["CanWallJump"].Changed || vars.watchers["CanDrillAttack"].Changed || vars.watchers["CanSawbladeAttack"].Changed || vars.watchers["PlayerTransformed"].Changed;
+}
+
+
+update
+{
+    vars.watchers.UpdateAll(game);
+}
+
+isLoading
+{
+    return vars.watchers["SceneChangeInProgress"].Current;
+}
