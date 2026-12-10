@@ -35,11 +35,12 @@ init
     vars.watchers.Add(new MemoryWatcher<Int32>(new DeepPointer(instancePtr, 0x40, 0x38, 0x28, 0x20, 0x30)) { Name = "ItemType" });
     // States are: NotPaused = 0, PausedOnPauseMenu = 1, PausedOnDebugMenu = 2, PausedOnSettingsMenu = 3, PausedOnItemPopup = 4, BackToMainMenu = 5
     vars.watchers.Add(new MemoryWatcher<Int32>(new DeepPointer(instancePtr, 0x40, 0xc0)) { Name = "CurrentState" });
+    vars.Start = true;
 }
 
 start
 {
-    return vars.watchers["SceneChangeInProgress"].Old && vars.watchers["CurrentState"].Old==5 && vars.watchers["CurrentState"].Current!=5;
+    return vars.watchers["SceneChangeInProgress"].Current && vars.Start;
 }
 
 split
@@ -54,6 +55,12 @@ split
 update
 {
     vars.watchers.UpdateAll(game);
+
+    if (vars.watchers["CurrentState"].Current == 5 &&
+        !vars.watchers["SceneChangeInProgress"].Current)
+    {
+        vars.Start = true;
+    }
 }
 
 isLoading
@@ -63,5 +70,6 @@ isLoading
 
 reset
 {
+    vars.Start = false;
     return vars.watchers["CurrentState"].Current==5 && vars.watchers["CurrentState"].Old != 5;
 }
