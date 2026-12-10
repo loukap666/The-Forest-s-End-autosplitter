@@ -32,6 +32,10 @@ init
     vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x88)) { Name = "CanDrillAttack" });
     vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x89)) { Name = "CanSawbladeAttack" });
     vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x85)) { Name = "PlayerTransformed" });
+    // ItemTupes are: HealthUpgrade = 0, HoverUpgrade = 1, DamageUpgrade = 2, WallJumpAbility = 3, DrillAbility = 4, SawbladeAbility = 5, Lore = 6, Prototype = 7
+    vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x40, 0x38, 0x28, 0x20, 0x30)) { Name = "ItemType" });
+    // States are: NotPaused = 0, PausedOnPauseMenu = 1, PausedOnDebugMenu = 2, PausedOnSettingsMenu = 3, PausedOnItemPopup = 4, BackToMainMenu = 5
+    vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x40, 0xc0)) { Name = "CurrentState" });
 }
 
 // start
@@ -41,12 +45,12 @@ init
 
 split
 {
-    return (vars.watchers["CanWallJump"].Current && !vars.watchers["CanWallJump"].Old) ||
-        (vars.watchers["CanDrillAttack"].Current && !vars.watchers["CanDrillAttack"].Old) ||
-        (vars.watchers["CanSawbladeAttack"].Current && !vars.watchers["CanSawbladeAttack"].Old) ||
-        (vars.watchers["PlayerTransformed"].Current && !vars.watchers["PlayerTransformed"].Old);
+    return return (vars.watchers["CanWallJump"].Changed && (vars.watchers["ItemType"].Current==3 && vars.watchers["ItemType"].Changed))  || 
+    (vars.watchers["CanDrillAttack"].Changed && (vars.watchers["ItemType"].Current==4 && vars.watchers["ItemType"].Changed)) ||
+    (vars.watchers["CanSawbladeAttack"].Changed && (vars.watchers["ItemType"].Current==5 && vars.watchers["ItemType"].Changed)) || 
+    vars.watchers["PlayerTransformed"].Changed || 
+    (vars.watchers["ItemType"].Current==2 && vars.watchers["ItemType"].Changed);
 }
-
 
 update
 {
