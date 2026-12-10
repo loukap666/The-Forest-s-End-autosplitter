@@ -52,7 +52,7 @@ split
     return (vars.watchers["CanWallJump"].Current && (vars.watchers["ItemType"].Current==3 && vars.watchers["ItemType"].Changed))  ||
     (vars.watchers["CanDrillAttack"].Current && (vars.watchers["ItemType"].Current==4 && vars.watchers["ItemType"].Changed)) ||
     (vars.watchers["CanSawbladeAttack"].Current && (vars.watchers["ItemType"].Current==5 && vars.watchers["ItemType"].Changed)) ||
-    vars.watchers["PlayerTransformed"].Current ||
+    vars.watchers["PlayerTransformed"].Changed ||
     (vars.watchers["ItemType"].Current==2 && vars.watchers["ItemType"].Changed);
 }
 
