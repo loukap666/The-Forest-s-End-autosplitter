@@ -61,3 +61,8 @@ isLoading
 {
     return vars.watchers["SceneChangeInProgress"].Current;
 }
+
+reset
+{
+    return vars.watchers["ItemType"].Current==5 && vars.watchers["ItemType"].Old != 5;
+}
