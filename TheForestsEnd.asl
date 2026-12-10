@@ -4,7 +4,9 @@ startup
 {
     // Scans for GameManager class
     vars.scanTarget = new SigScanTarget(133, "55 48 8B EC 48 83 EC ?? 48 89 75 ?? 48 8B F1 48 B8 ?? ?? ?? ?? ?? ?? ?? ?? 48 8B 08 33 D2 49 BB ?? ?? ?? ?? ?? ?? ?? ?? 41 FF D3 85 C0 74 ?? 48 8B CE 48 8D 6D ?? 49 BB ?? ?? ?? ?? ?? ?? ?? ?? 41 FF D3 48 8B C8 49 BB ?? ?? ?? ?? ?? ?? ?? ?? 41 FF D3 E9 ?? ?? ?? ?? 48 8B CE ?? ?? ?? 49 BB ?? ?? ?? ?? ?? ?? ?? ?? 41 FF D3 48 8B C8 33 D2 83 38 ?? ?? ?? ?? 49 BB ?? ?? ?? ?? ?? ?? ?? ?? 41 FF D3 48 B8 ?? ?? ?? ?? ?? ?? ?? ?? 48 89 30 48 89 45 ?? 48 B9 ?? ?? ?? ?? ?? ?? ?? ?? 49 BB ?? ?? ?? ?? ?? ?? ?? ?? 41 FF D3 48 8B 45 ?? 48 8B CE 48 8D 6D ?? 49 BB ?? ?? ?? ?? ?? ?? ?? ?? 41 FF D3 48 8B C8 49 BB ?? ?? ?? ?? ?? ?? ?? ?? 41 FF D3 48 8B 75 ?? 48 8D 65 ?? 5D C3 00 00 00 01 04 ?? 05 ?? ?? ?? ?? 00 00 00 00 00 00 00 00 48 83 EC");
-    
+    // Scans for BGMManager class
+    vars.scanTarget2 = new SigScanTarget(138, "55 48 8B EC 48 83 EC ?? 48 89 75 ?? 48 8B F1 48 B8 ?? ?? ?? ?? ?? ?? ?? ?? 48 8B 08 48 8B D6 48 8D AD ?? ?? ?? ?? 49 BB ?? ?? ?? ?? ?? ?? ?? ?? 41 FF D3 85 C0 0F 85");
+
     vars.scan = new Func<SigScanTarget, Process, IntPtr>((target, g) => {
         IntPtr ptr = IntPtr.Zero;
     foreach (var page in g.MemoryPages())
@@ -27,28 +29,30 @@ init
 {
     vars.watchers = new MemoryWatcherList();
     IntPtr instancePtr = vars.scan(vars.scanTarget, game);
+    IntPtr instancePtr2 = vars.scan(vars.scanTarget2, game);
     vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x80)) { Name = "SceneChangeInProgress" });
     vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x86)) { Name = "CanWallJump" });
     vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x88)) { Name = "CanDrillAttack" });
     vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x89)) { Name = "CanSawbladeAttack" });
     vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x85)) { Name = "PlayerTransformed" });
     // ItemTupes are: HealthUpgrade = 0, HoverUpgrade = 1, DamageUpgrade = 2, WallJumpAbility = 3, DrillAbility = 4, SawbladeAbility = 5, Lore = 6, Prototype = 7
-    vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x40, 0x38, 0x28, 0x20, 0x30)) { Name = "ItemType" });
+    vars.watchers.Add(new MemoryWatcher<Int32>(new DeepPointer(instancePtr, 0x40, 0x38, 0x28, 0x20, 0x30)) { Name = "ItemType" });
     // States are: NotPaused = 0, PausedOnPauseMenu = 1, PausedOnDebugMenu = 2, PausedOnSettingsMenu = 3, PausedOnItemPopup = 4, BackToMainMenu = 5
-    vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x40, 0xc0)) { Name = "CurrentState" });
+    vars.watchers.Add(new MemoryWatcher<Int32>(new DeepPointer(instancePtr, 0x40, 0xc0)) { Name = "CurrentState" });
+    vars.watchers.Add(new MemoryWatcher<Int32>(new DeepPointer(instancePtr, 0x30, 0x18, 0x18)) { Name = "CurrentBGM" });
 }
 
 // start
 // {
-//     return vars.watchers["SceneChangeInProgress"].Current;
+//     return vars.watchers["SceneChangeInProgress"].Current && vars.watchers["CurrentBGM"].Current==1;
 // }
 
 split
 {
-    return return (vars.watchers["CanWallJump"].Changed && (vars.watchers["ItemType"].Current==3 && vars.watchers["ItemType"].Changed))  || 
+    return (vars.watchers["CanWallJump"].Changed && (vars.watchers["ItemType"].Current==3 && vars.watchers["ItemType"].Changed))  ||
     (vars.watchers["CanDrillAttack"].Changed && (vars.watchers["ItemType"].Current==4 && vars.watchers["ItemType"].Changed)) ||
-    (vars.watchers["CanSawbladeAttack"].Changed && (vars.watchers["ItemType"].Current==5 && vars.watchers["ItemType"].Changed)) || 
-    vars.watchers["PlayerTransformed"].Changed || 
+    (vars.watchers["CanSawbladeAttack"].Changed && (vars.watchers["ItemType"].Current==5 && vars.watchers["ItemType"].Changed)) ||
+    vars.watchers["PlayerTransformed"].Changed ||
     (vars.watchers["ItemType"].Current==2 && vars.watchers["ItemType"].Changed);
 }
 
@@ -64,5 +68,5 @@ isLoading
 
 reset
 {
-    return vars.watchers["ItemType"].Current==5 && vars.watchers["ItemType"].Old != 5;
+    return vars.watchers["CurrentState"].Current==5 && vars.watchers["CurrentState"].Old != 5;
 }
