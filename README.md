@@ -6,9 +6,11 @@ an autosplitter for the game ***The Forest's End*** that has
 - auto reset
 - load removal
 ## info
-the auto start has a small inconsistent start when playing with load removal(for me at least)  
-I didn't find a way to split the timer after ending but that will only matter if your playing IRL time (no load removal)  
-it doesn't reset after credits (reset only works if you go to the main menu from pause menu)
+the auto start has a small inconsistent start when playing with load removal(for me at least).
+
+I didn't find a way to split the timer after ending but that will only matter if your playing IRL time (no load removal).
+
+it doesn't reset after credits (reset only works if you go to the main menu from pause menu).
 
 ### game download/playing
 you can download and play ***The Forest's End*** [here](https://sephazon.itch.io/the-forests-end)
