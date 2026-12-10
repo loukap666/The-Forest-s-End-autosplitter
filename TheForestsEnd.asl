@@ -26,7 +26,6 @@ init
 {
     vars.watchers = new MemoryWatcherList();
     IntPtr instancePtr = vars.scan(vars.scanTarget, game);
-    IntPtr instancePtr2 = vars.scan(vars.scanTarget2, game);
     vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x80)) { Name = "SceneChangeInProgress" });
     vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x86)) { Name = "CanWallJump" });
     vars.watchers.Add(new MemoryWatcher<bool>(new DeepPointer(instancePtr, 0x88)) { Name = "CanDrillAttack" });
