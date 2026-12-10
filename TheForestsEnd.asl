@@ -37,13 +37,18 @@ init
     vars.watchers.Add(new MemoryWatcher<Int32>(new DeepPointer(instancePtr, 0x40, 0xc0)) { Name = "CurrentState" });
 }
 
+start
+{
+    return vars.watchers["SceneChangeInProgress"].Old && vars.watchers["CurrentState"].Old==5 && vars.watchers["CurrentState"].Current!=5;
+}
+
 split
 {
-    return (vars.watchers["CanWallJump"].Current && (vars.watchers["ItemType"].Current==3 && vars.watchers["ItemType"].Changed))  ||
-    (vars.watchers["CanDrillAttack"].Current && (vars.watchers["ItemType"].Current==4 && vars.watchers["ItemType"].Changed)) ||
-    (vars.watchers["CanSawbladeAttack"].Current && (vars.watchers["ItemType"].Current==5 && vars.watchers["ItemType"].Changed)) ||
+    return (vars.watchers["CanWallJump"].Current && (vars.watchers["ItemType"].Current==3 && vars.watchers["ItemType"].Old!=3))  ||
+    (vars.watchers["CanDrillAttack"].Current && (vars.watchers["ItemType"].Current==4 && vars.watchers["ItemType"].Old!=4)) ||
+    (vars.watchers["CanSawbladeAttack"].Current && (vars.watchers["ItemType"].Current==5 && vars.watchers["ItemType"].Old!=5)) ||
     vars.watchers["PlayerTransformed"].Changed ||
-    (vars.watchers["ItemType"].Current==2 && vars.watchers["ItemType"].Changed);
+    (vars.watchers["ItemType"].Current==2 && vars.watchers["ItemType"].Old!=2);
 }
 
 update
