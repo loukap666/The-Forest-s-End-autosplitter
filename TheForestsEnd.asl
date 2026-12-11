@@ -28,7 +28,7 @@ startup
     settings.Add("saw", true, "split on getting sawblade", "splits");
     settings.Add("damage", true, "split on getting damage upgrade", "splits");
     settings.Add("load_removal", true, "activates load removal");
-    settings.SetToolTip("load_removal", "pauses timer when in loading zones");
+    settings.SetToolTip("load_removal", true, "pauses timer when in loading zones");
 }
 
 init
