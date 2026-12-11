@@ -41,7 +41,7 @@ init
     vars.watchers.Add(new MemoryWatcher<Int32>(new DeepPointer(instancePtr, 0x40, 0x38, 0x28, 0x20, 0x30)) { Name = "ItemType" });
     // States are: NotPaused = 0, PausedOnPauseMenu = 1, PausedOnDebugMenu = 2, PausedOnSettingsMenu = 3, PausedOnItemPopup = 4, BackToMainMenu = 5
     vars.watchers.Add(new MemoryWatcher<Int32>(new DeepPointer(instancePtr, 0x40, 0xc0)) { Name = "CurrentState" });
-    vars.Start = false;
+    vars.Start = true;
 }
 
 start
