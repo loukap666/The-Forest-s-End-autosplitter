@@ -20,6 +20,12 @@ startup
     };
     return ptr;      //returns null pointer if it didn't find anything
     });
+
+    settings.Add("transformation", true, "split on transformation");
+    settings.Add("wall_jump", true, "split on getting wall jump");
+    settings.Add("drill", true, "split on getting drill");
+    settings.Add("saw", true, "split on getting sawblade");
+    settings.Add("damage", true, "split on getting damage upgrade");
 }
 
 init
@@ -45,16 +51,37 @@ start
 
 split
 {
-    return (vars.watchers["CanWallJump"].Current && (vars.watchers["ItemType"].Current==3 && vars.watchers["ItemType"].Old!=3))  ||
-    (vars.watchers["CanDrillAttack"].Current && (vars.watchers["ItemType"].Current==4 && vars.watchers["ItemType"].Old!=4)) ||
-    (vars.watchers["CanSawbladeAttack"].Current && (vars.watchers["ItemType"].Current==5 && vars.watchers["ItemType"].Old!=5)) ||
-    vars.watchers["PlayerTransformed"].Changed ||
-    (vars.watchers["ItemType"].Current==2 && vars.watchers["ItemType"].Old!=2);
+    if (settings["transformation"] && vars.Transformation)
+    {
+        return true;
+    }
+    if (settings["wall_jump"] && vars.WallJump)
+    {
+        return true;
+    }
+    if (settings["drill"] && vars.Drill)
+    {
+        return true;
+    }
+    if (settings["saw"] && vars.Saw)
+    {
+        return true;
+    }
+    if (settings["damage"] && vars.Damage)
+    {
+        return true;
+    }
 }
 
 update
 {
     vars.watchers.UpdateAll(game);
+
+    vars.Transformation = vars.watchers["PlayerTransformed"].Current && !vars.watchers["PlayerTransformed"].Old;
+    vars.WallJump = vars.watchers["CanWallJump"].Current && (vars.watchers["ItemType"].Current==3 && vars.watchers["ItemType"].Old!=3);
+    vars.Drill = vars.watchers["CanDrillAttack"].Current && (vars.watchers["ItemType"].Current==4 && vars.watchers["ItemType"].Old!=4);
+    vars.Saw = vars.watchers["CanSawbladeAttack"].Current && (vars.watchers["ItemType"].Current==5 && vars.watchers["ItemType"].Old!=5);
+    vars.Damage = vars.watchers["ItemType"].Current==2 && vars.watchers["ItemType"].Old!=2;
 
     if (vars.watchers["CurrentState"].Current == 5 &&
         !vars.watchers["SceneChangeInProgress"].Current)
