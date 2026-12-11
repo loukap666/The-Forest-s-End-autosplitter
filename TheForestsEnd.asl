@@ -74,7 +74,7 @@ split
     {
         return true;
     }
-    return false
+    return false;
 }
 
 update
@@ -100,7 +100,7 @@ isLoading
     {
         return vars.watchers["SceneChangeInProgress"].Current;
     }
-    return false
+    return false;
 }
 
 reset
