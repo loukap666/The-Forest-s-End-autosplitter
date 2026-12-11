@@ -21,11 +21,14 @@ startup
     return ptr;      //returns null pointer if it didn't find anything
     });
 
-    settings.Add("transformation", true, "split on transformation");
-    settings.Add("wall_jump", true, "split on getting wall jump");
-    settings.Add("drill", true, "split on getting drill");
-    settings.Add("saw", true, "split on getting sawblade");
-    settings.Add("damage", true, "split on getting damage upgrade");
+    settings.Add("splits", true);
+    settings.Add("transformation", true, "split on transformation", "splits");
+    settings.Add("wall_jump", true, "split on getting wall jump", "splits");
+    settings.Add("drill", true, "split on getting drill", "splits");
+    settings.Add("saw", true, "split on getting sawblade", "splits");
+    settings.Add("damage", true, "split on getting damage upgrade", "splits");
+    settings.Add("load_removal", true, "activates load removal");
+    settings.SetToolTip("load_removal", "pauses timer when in loading zones");
 }
 
 init
@@ -92,7 +95,10 @@ update
 
 isLoading
 {
-    return vars.watchers["SceneChangeInProgress"].Current;
+    if (settings["load_removal"])
+    {
+        return vars.watchers["SceneChangeInProgress"].Current;
+    }
 }
 
 reset
