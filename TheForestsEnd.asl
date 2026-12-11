@@ -96,11 +96,7 @@ update
 
 isLoading
 {
-    if (settings["load_removal"])
-    {
-        return vars.watchers["SceneChangeInProgress"].Current;
-    }
-    return false;
+    return settings["load_removal"] && vars.watchers["SceneChangeInProgress"].Current;
 }
 
 reset
