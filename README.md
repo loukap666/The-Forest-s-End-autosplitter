@@ -1,4 +1,9 @@
 # The Forest's End Autosplitter
+
+## **Outdated**
+new autosplitter from asd9176506911298 [here](https://github.com/asd9176506911298/The-Forests-End-AutoSplitter/tree/main)
+
+
 ## description
 an autosplitter for the game ***The Forest's End*** that has 
 - auto start
